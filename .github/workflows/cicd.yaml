@@ -34,6 +34,8 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
+    env:
+      DOCKER_IMAGE: ${{ secrets.DOCKER_HUB_USERNAME }}/flask-ci-cd-app
     
     steps:
     - name: Checkout code
@@ -52,14 +54,14 @@ jobs:
         file: ./Dockerfile.txt
         push: true
         tags: |
-          eltonaloys/flask-ci-cd-app:latest
-          eltonaloys/flask-ci-cd-app:${{ github.sha }}
+          ${{ env.DOCKER_IMAGE }}:latest
+          ${{ env.DOCKER_IMAGE }}:${{ github.sha }}
     
     - name: Test Docker image
       run: |
         docker run -d --name test-app -p 3000:3000 \
           -e ENV=production -e VERSION=1.0.0 \
-          eltonaloys/flask-ci-cd-app:latest
+          "${DOCKER_IMAGE}:latest"
         
         sleep 10
         
